@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.annotation.FontRes
 import androidx.core.content.res.ResourcesCompat
 import com.lib.print.Print.Companion.FEED_SIZE
+import androidx.core.graphics.scale
 
 
 /**
@@ -17,7 +18,7 @@ import com.lib.print.Print.Companion.FEED_SIZE
 fun Bitmap.scaledBitmap(desiredWidth: Int = 400): Bitmap {
     val scale = desiredWidth.toFloat() / width.toFloat()
     val height = (height * scale).toInt()
-    return Bitmap.createScaledBitmap(this, desiredWidth, height, false)
+    return this.scale(desiredWidth, height, false)
 }
 
 fun Bitmap.blackBitmap(): Bitmap {
