@@ -77,7 +77,7 @@ class MainActivity : AppCompatActivity() {
         add(PrintText("I agree to pay the total amount above and I have\nrecelved the goods and/or aervloea moordlngly", FontSize.SMALL.size, align = Align.CENTER))
         singleLine()
         feed(3.feed())
-        add(PrintText("Powered by Cashlez", align = Align.CENTER))
+        add(PrintText("Powered by PrintBitmap", align = Align.CENTER))
         feed(4.feed())
 
         return this
