@@ -103,3 +103,8 @@ Print().addHeader(logo)
     .feed(2.feed())
     .addFooter().build()
 ```
+
+## License
+
+MIT
+
