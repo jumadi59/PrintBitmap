@@ -18,6 +18,30 @@ dependencies {
 }
 ```
 
+#### Horizontal Print (Rotate 90°)
+
+Gunakan mode horizontal untuk merotasi seluruh content receipt 90 derajat
+searah jarum jam:
+
+```kotlin
+val bitmap = Print()
+    .horizontal()
+    .add(PrintText("HORIZONTAL RECEIPT"))
+    .build(paperWidth = 380)
+```
+
+Mode yang sama juga dapat diberikan langsung saat build:
+
+```kotlin
+val bitmap = Print()
+    .add(PrintText("HORIZONTAL RECEIPT"))
+    .build(380, PrintOrientation.HORIZONTAL)
+```
+
+Ukuran bitmap horizontal merupakan kebalikan dari hasil vertikal: lebar hasil
+menjadi tinggi receipt dan tinggi hasil menjadi lebar kertas. Pemanggilan
+`build()` yang lama tetap menggunakan mode vertikal.
+
 #### Sample 1
 
 ```kotlin

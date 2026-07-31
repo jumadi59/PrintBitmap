@@ -23,6 +23,7 @@ class Print : BasePrint(Align.CENTER) {
 
     private val items = ArrayList<BasePrint>()
     private var vector = Vector()
+    private var printOrientation = PrintOrientation.VERTICAL
 
     fun config(scale: Float = 1f, defaultFont: Typeface? = null, defaultTextSize: Float? = null) : Print {
         Print.scale = scale
@@ -31,16 +32,39 @@ class Print : BasePrint(Align.CENTER) {
         return this
     }
 
-    fun build(paperWidth: Int = 400) : Bitmap {
+    /**
+     * Mengatur orientasi bitmap hasil print.
+     *
+     * Mode horizontal merotasi seluruh content 90 derajat searah jarum jam.
+     */
+    fun orientation(orientation: PrintOrientation) : Print {
+        printOrientation = orientation
+        return this
+    }
+
+    fun horizontal() : Print = orientation(PrintOrientation.HORIZONTAL)
+
+    fun vertical() : Print = orientation(PrintOrientation.VERTICAL)
+
+    fun build(paperWidth: Int = 400) : Bitmap = build(paperWidth, printOrientation)
+
+    fun build(paperWidth: Int, orientation: PrintOrientation) : Bitmap {
         vector.width = (paperWidth * scale).toInt()
+        vector.x = 0
+        vector.y = 0
         bound(vector)
         height()
         val bitmap = createBitmap(vector.width, vector.height)
         val canvas = Canvas(bitmap)
         canvas.drawColor(Color.WHITE)
         draw(canvas, vector)
-        return bitmap
+        return when (orientation) {
+            PrintOrientation.VERTICAL -> bitmap
+            PrintOrientation.HORIZONTAL -> bitmap.rotate90Clockwise()
+        }
     }
+
+    fun build(orientation: PrintOrientation) : Bitmap = build(400, orientation)
 
     override fun draw(canvas: Canvas, vector: Vector) {
         items.forEach {
@@ -152,4 +176,18 @@ class Print : BasePrint(Align.CENTER) {
         }
     }
 
+}
+
+enum class PrintOrientation {
+    VERTICAL,
+    HORIZONTAL
+}
+
+private fun Bitmap.rotate90Clockwise(): Bitmap {
+    val rotatedBitmap = createBitmap(height, width)
+    val canvas = Canvas(rotatedBitmap)
+    canvas.translate(height.toFloat(), 0f)
+    canvas.rotate(90f)
+    canvas.drawBitmap(this, 0f, 0f, Paint())
+    return rotatedBitmap
 }

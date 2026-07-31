@@ -13,8 +13,14 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_margin="4dp"
-        android:text="Print Receipt Card" />
+        android:text="Print Vertical" />
 
+    <Button
+        android:id="@+id/receipt_card_horizontal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="4dp"
+        android:text="Print Horizontal (Rotate 90°)" />
 
     <ImageView
         android:id="@+id/result_img"

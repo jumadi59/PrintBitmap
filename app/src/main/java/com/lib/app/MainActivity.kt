@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.widget.Button
 import android.widget.ImageView
 import com.lib.print.Print
+import com.lib.print.PrintOrientation
 import com.lib.print.component.*
 import com.lib.print.feed
 import com.lib.print.font
@@ -22,10 +23,28 @@ class MainActivity : AppCompatActivity() {
             findViewById<ImageView>(R.id.result_img).setImageBitmap(bitmap)
         }
 
+        findViewById<Button>(R.id.receipt_card_horizontal).setOnClickListener {
+            val bitmap = testPrintHorizontal(
+                (resources.getDrawable(R.drawable.logo_cashlez, theme) as BitmapDrawable).bitmap.replaceColor()
+            )
+            findViewById<ImageView>(R.id.result_img).setImageBitmap(bitmap)
+        }
+
     }
 
-    private fun testPrintLayout(logo: Bitmap): Bitmap {
-        return Print().config(2f, defaultFont = font(R.font.inconsolata)).addHeader(logo)
+    private fun testPrintHorizontal(logo: Bitmap) : Bitmap {
+        return  Print().config(2f, defaultFont = font(R.font.inconsolata))
+            .orientation(PrintOrientation.HORIZONTAL)
+            .addHeader(logo).build()
+    }
+
+    private fun testPrintLayout(
+        logo: Bitmap,
+        orientation: PrintOrientation = PrintOrientation.VERTICAL
+    ): Bitmap {
+        return Print().config(2f, defaultFont = font(R.font.inconsolata))
+            .orientation(orientation)
+            .addHeader(logo)
             .add(
                 LayoutAbsolute(children = arrayListOf(
                 PrintText("TID: 123456"),

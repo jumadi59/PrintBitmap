@@ -89,8 +89,12 @@ Method penting:
 | `feed(size)` | Menambahkan jarak kosong dengan tinggi tertentu dalam pixel. |
 | `singleLine(isDash)` | Menambahkan garis horizontal tunggal. |
 | `doubleLineLine(isDash)` | Menambahkan garis horizontal ganda. |
+| `orientation(orientation)` | Mengatur hasil menjadi `VERTICAL` atau `HORIZONTAL`. |
+| `horizontal()` | Mengatur hasil horizontal dan merotasi seluruh content 90° searah jarum jam. |
+| `vertical()` | Mengembalikan orientasi hasil ke mode vertikal. |
 | `build()` | Membuat bitmap dengan lebar default `400`. |
 | `build(paperWidth)` | Membuat bitmap dengan lebar custom. |
+| `build(paperWidth, orientation)` | Membuat bitmap dengan orientasi tertentu. |
 | `list()` | Mengembalikan daftar item yang sudah ditambahkan. |
 
 Nilai default:
@@ -103,6 +107,32 @@ Print.defaultTextSize = null
 ```
 
 Catatan: `scale`, `defaultFont`, dan `defaultTextSize` disimpan di companion object, sehingga nilainya bersifat global untuk proses render berikutnya.
+
+### Orientasi Horizontal
+
+Secara default, `Print` menghasilkan bitmap vertikal. Untuk membuat hasil
+horizontal, gunakan `horizontal()`:
+
+```kotlin
+val bitmap = Print()
+    .horizontal()
+    .add(PrintText("TOKO JAYA", align = Align.CENTER))
+    .add(PrintText("Receipt horizontal"))
+    .build(paperWidth = 380)
+```
+
+Atau berikan orientasi saat memanggil `build`:
+
+```kotlin
+val bitmap = Print()
+    .add(PrintText("Receipt horizontal"))
+    .build(380, PrintOrientation.HORIZONTAL)
+```
+
+Library tetap menghitung layout berdasarkan `paperWidth`, kemudian merotasi
+seluruh content 90 derajat searah jarum jam. Karena itu, dimensi hasil horizontal
+akan bertukar: `width = tinggi receipt vertikal` dan
+`height = paperWidth * scale`. API lama tetap menghasilkan bitmap vertikal.
 
 ## Komponen Receipt
 
