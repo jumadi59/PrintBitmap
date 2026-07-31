@@ -11,6 +11,7 @@ import com.lib.print.PrintOrientation
 import com.lib.print.component.*
 import com.lib.print.feed
 import com.lib.print.font
+import com.lib.print.print
 import com.lib.print.replaceColor
 
 class MainActivity : AppCompatActivity() {
@@ -30,6 +31,76 @@ class MainActivity : AppCompatActivity() {
             findViewById<ImageView>(R.id.result_img).setImageBitmap(bitmap)
         }
 
+        findViewById<Button>(R.id.receipt_dsl).setOnClickListener {
+            val logo =
+                (resources.getDrawable(R.drawable.logo_cashlez, theme) as BitmapDrawable)
+                    .bitmap
+                    .replaceColor()
+
+            findViewById<ImageView>(R.id.result_img).setImageBitmap(
+                testPrintDsl(logo)
+            )
+        }
+
+    }
+
+    /**
+     * Contoh lengkap penggunaan type-safe Kotlin DSL.
+     */
+    private fun testPrintDsl(logo: Bitmap): Bitmap {
+        return print {
+            config(
+                scale = 2f,
+                defaultFont = font(R.font.inconsolata)
+            )
+
+            image(logo, align = Align.CENTER, width = 120)
+            feed()
+            text(
+                "TOKO JAYA\nCentral Park\nJakarta Barat",
+                align = Align.CENTER,
+                fontStyle = FontStyle.BOLD
+            )
+            feed()
+
+            absolute {
+                text("TID: 123456")
+                text("MID: 123456789012", align = Align.RIGHT)
+            }
+
+            keyValues(
+                "BATCH" to "000123",
+                "INVOICE" to "000456",
+                "REF.NO" to "123456789012",
+                textSizePx = 28f,
+                useMonospace = true
+            )
+
+            feed()
+            singleLine(isDash = true)
+
+            flex {
+                text(
+                    "TOTAL",
+                    flex = 0.4f,
+                    fontSize = FontSize.LARGE,
+                    fontStyle = FontStyle.BOLD
+                )
+                text(
+                    "RP. 200.000",
+                    flex = 0.6f,
+                    fontSize = FontSize.LARGE,
+                    align = Align.RIGHT,
+                    fontStyle = FontStyle.BOLD
+                )
+            }
+
+            doubleLine()
+            feed(2.feed())
+            text("Terima kasih", align = Align.CENTER)
+            text("Powered by PrintBitmap DSL", align = Align.CENTER)
+            feed(3.feed())
+        }.build(paperWidth = 380)
     }
 
     private fun testPrintHorizontal(logo: Bitmap) : Bitmap {

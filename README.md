@@ -18,6 +18,59 @@ dependencies {
 }
 ```
 
+#### Kotlin DSL
+
+Receipt dapat disusun dengan type-safe Kotlin DSL. Fungsi `print { ... }`
+mengembalikan instance `Print`, sehingga bitmap dapat langsung dibuat dengan
+`build()`:
+
+```kotlin
+val bitmap = print {
+    config(scale = 2f, defaultFont = font(R.font.inconsolata))
+
+    image(logo, align = Align.CENTER, width = 160)
+    feed()
+    text("TOKO JAYA", align = Align.CENTER, fontStyle = FontStyle.BOLD)
+
+    absolute {
+        text("TID: 123456")
+        text("MID: 123456789012", align = Align.RIGHT)
+    }
+
+    flex {
+        text("TOTAL", flex = 0.4f, fontSize = FontSize.LARGE)
+        text(
+            "RP. 200.000",
+            flex = 0.6f,
+            fontSize = FontSize.LARGE,
+            align = Align.RIGHT,
+            fontStyle = FontStyle.BOLD
+        )
+    }
+
+    keyValues(
+        "BATCH" to "000123",
+        "INVOICE" to "000456",
+        useMonospace = true
+    )
+
+    doubleLine(isDash = true)
+    feed(3.feed())
+}.build(paperWidth = 380)
+```
+
+DSL juga dapat ditambahkan ke builder lama secara bertahap:
+
+```kotlin
+val receipt = Print()
+    .add(PrintText("HEADER"))
+    .dsl {
+        text("Content from DSL")
+        feed()
+    }
+    .add(PrintText("FOOTER"))
+```
+
 #### Horizontal Print (Rotate 90°)
 
 Gunakan mode horizontal untuk merotasi seluruh content receipt 90 derajat
@@ -131,4 +184,3 @@ Print().addHeader(logo)
 ## License
 
 MIT
-

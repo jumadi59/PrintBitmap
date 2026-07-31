@@ -71,6 +71,72 @@ val bitmap = Print()
 
 ## API Utama
 
+### Kotlin DSL
+
+Selain chained builder, library menyediakan type-safe Kotlin DSL melalui fungsi
+`print`. DSL menghasilkan objek `Print` yang sama, jadi seluruh API `build()`
+dan komponen lama tetap kompatibel.
+
+```kotlin
+val receipt = print {
+    config(scale = 2f, defaultFont = font(R.font.inconsolata))
+    orientation(PrintOrientation.VERTICAL)
+
+    text("TOKO JAYA", align = Align.CENTER, fontStyle = FontStyle.BOLD)
+    feed()
+
+    absolute {
+        text("TID: 123456")
+        text("MID: 123456789012", align = Align.RIGHT)
+    }
+
+    flex {
+        text("TOTAL", flex = 0.4f, fontSize = FontSize.LARGE)
+        text("RP. 200.000", flex = 0.6f, align = Align.RIGHT)
+    }
+
+    keyValues(
+        "BATCH" to "000123",
+        "INVOICE" to "000456",
+        useMonospace = true
+    )
+
+    singleLine()
+    doubleLine(isDash = true)
+    feed(24)
+}
+
+val bitmap = receipt.build(paperWidth = 380)
+```
+
+Elemen yang tersedia pada scope utama:
+
+| DSL | Komponen/API |
+| --- | --- |
+| `item(component)` | Menambahkan `BasePrint` custom. |
+| `text(...)` | `PrintText` atau `PrintTextFont` bila `typeface` diberikan. |
+| `image(...)` | `PrintImage`. |
+| `absolute { ... }` | `LayoutAbsolute`. |
+| `flex { ... }` | `LayoutFlex`; setiap child menerima bobot `flex`. |
+| `keyValues(...)` | `LayoutKeyValue`. |
+| `feed(...)` | Jarak kosong. |
+| `singleLine(...)` | Garis tunggal. |
+| `doubleLine(...)` | Garis ganda. |
+| `config(...)` | Konfigurasi skala/font. |
+| `orientation(...)`, `horizontal()`, `vertical()` | Orientasi output. |
+
+Untuk menggabungkan DSL dengan builder existing, gunakan extension `dsl`:
+
+```kotlin
+val receipt = Print()
+    .add(PrintText("HEADER"))
+    .dsl {
+        text("Content")
+        feed()
+    }
+    .add(PrintText("FOOTER"))
+```
+
 ### `Print`
 
 `Print` adalah builder utama untuk menyusun receipt.
@@ -536,6 +602,7 @@ Menjalankan unit test:
 ```text
 PrintBitmap/src/main/java/com/lib/print/
 ├── Print.kt
+├── PrintDsl.kt
 ├── PrinterExtension.kt
 └── component/
     ├── BasePrint.kt
