@@ -1,6 +1,7 @@
 package com.lib.app
 
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
@@ -13,6 +14,8 @@ import com.lib.print.feed
 import com.lib.print.font
 import com.lib.print.print
 import com.lib.print.replaceColor
+import androidx.core.graphics.scale
+import androidx.core.graphics.createBitmap
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,7 +44,12 @@ class MainActivity : AppCompatActivity() {
                 testPrintDsl(logo)
             )
         }
-
+        findViewById<Button>(R.id.receipt_style_dot).setOnClickListener {
+            val img = (resources.getDrawable(R.drawable.img, theme) as BitmapDrawable)
+            findViewById<ImageView>(R.id.result_img).setImageBitmap(
+                orderedDither(img.bitmap)
+            )
+        }
     }
 
     /**
@@ -171,5 +179,61 @@ class MainActivity : AppCompatActivity() {
         feed(4.feed())
 
         return this
+    }
+
+    fun orderedDither(
+        source: Bitmap,
+        targetWidth: Int = source.width,
+        contrast: Float = 1.3f
+    ): Bitmap {
+
+        val scale = targetWidth.toFloat() / source.width
+        val height = (source.height * scale).toInt()
+
+        val bitmap = source.scale(targetWidth, height)
+
+        val width = bitmap.width
+
+        val matrix = arrayOf(
+            intArrayOf(0,  8,  2, 10),
+            intArrayOf(12, 4, 14, 6),
+            intArrayOf(3, 11, 1,  9),
+            intArrayOf(15, 7, 13, 5)
+        )
+
+        val result = createBitmap(width, height)
+
+        val pixels = IntArray(width * height)
+        bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
+
+        for (y in 0 until height) {
+            for (x in 0 until width) {
+
+                val index = y * width + x
+                val color = pixels[index]
+
+                val gray =
+                    0.299f * Color.red(color) +
+                            0.587f * Color.green(color) +
+                            0.114f * Color.blue(color)
+
+                val adjusted =
+                    ((gray - 128f) * contrast + 128f)
+                        .coerceIn(0f, 255f)
+
+                val threshold =
+                    (matrix[y % 4][x % 4] + 0.5f) *
+                            (255f / 16f)
+
+                pixels[index] =
+                    if (adjusted > threshold)
+                        Color.WHITE
+                    else
+                        Color.BLACK
+            }
+        }
+
+        result.setPixels(pixels, 0, width, 0, 0, width, height)
+        return result
     }
 }
